@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  repository-standards:
+    name: Repository standards
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify required project files
+        shell: bash
+        run: |
+          test -f README.md
+          test -f CONTRIBUTING.md
+          test -f .github/pull_request_template.md
+          test -f .github/ISSUE_TEMPLATE/bug_report.md
+          test -f .github/ISSUE_TEMPLATE/feature_request.md
+
+      - name: Validate pull request branch naming
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          branch="${{ github.head_ref }}"
+          if [[ ! "$branch" =~ ^(feature|fix|chore|docs|refactor|test)/[a-z0-9._-]+$ ]]; then
+            echo "Branch name must match: <type>/<short-description>"
+            echo "Allowed types: feature, fix, chore, docs, refactor, test"
+            exit 1
+          fi
